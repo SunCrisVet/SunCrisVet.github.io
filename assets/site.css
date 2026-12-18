@@ -1651,7 +1651,8 @@ body.lightbox-open {
 }
 
 .review-summary {
-  display: grid;
+  display: flex;
+  justify-content: center;
   justify-self: center;
   width: min(310px, 100%);
   max-width: 100%;
@@ -1670,26 +1671,8 @@ body.lightbox-open {
   transform: translateY(-2px);
 }
 
-.review-summary-score {
-  color: var(--navy-900);
-  font-size: 1.5rem;
-  font-weight: 850;
-  line-height: 1.1;
-}
-
-.review-summary-score span {
-  color: #dc9629;
-}
-
-.review-summary > span:not(.review-summary-score) {
-  margin-top: 0.3rem;
+.review-summary-source {
   font-weight: 720;
-}
-
-.review-summary small {
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.72rem;
 }
 
 .review-summary-source,
@@ -1702,14 +1685,6 @@ body.lightbox-open {
 .review-google-logo {
   flex: none;
   object-fit: contain;
-}
-
-.review-summary > .review-summary-link {
-  margin-top: 0.65rem;
-  color: #087b70;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 
 .review-carousel {
@@ -2249,11 +2224,11 @@ body.lightbox-open {
   z-index: 140;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1.25rem;
+  gap: 0.75rem;
   align-items: center;
-  width: min(calc(100% - 2rem), 900px);
+  width: min(calc(100% - 2rem), 640px);
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: 0.75rem 1rem;
   color: var(--navy-900);
   background: var(--white);
   border: 1px solid var(--line);
@@ -2267,8 +2242,8 @@ html:not([data-analytics-consent="pending"]) .analytics-consent {
 }
 
 .analytics-consent h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.12rem;
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
 }
 
 .analytics-consent p {
@@ -2280,7 +2255,7 @@ html:not([data-analytics-consent="pending"]) .analytics-consent {
 }
 
 .analytics-consent p a {
-  color: var(--teal-700);
+  color: var(--teal-600);
   font-weight: 750;
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -2765,11 +2740,17 @@ html:not([data-analytics-consent="pending"]) .analytics-consent {
   }
 
   .analytics-consent {
-    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    position: static;
+    margin: 0.65rem auto 0;
     grid-template-columns: 1fr;
-    gap: 0.7rem;
-    padding: 0.8rem 0.85rem;
-    border-radius: 16px;
+    gap: 0.4rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .analytics-consent :focus-visible {
+    scroll-margin-top: 90px;
   }
 
   .analytics-consent h2 {

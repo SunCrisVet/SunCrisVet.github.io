@@ -121,13 +121,12 @@ const initializeAnalyticsConsent = () => {
 
   const banner = document.querySelector(".analytics-consent") || document.createElement("section");
   banner.className = "analytics-consent";
-  banner.setAttribute("role", "dialog");
-  banner.setAttribute("aria-modal", "false");
+  banner.setAttribute("role", "region");
   banner.setAttribute("aria-labelledby", "analytics-consent-title");
   banner.innerHTML = `
     <div>
-      <h2 id="analytics-consent-title">Statistici pentru îmbunătățirea site-ului</h2>
-      <p>Folosim Google Analytics numai dacă accepți. Ne ajută să vedem ce pagini sunt utile, fără a primi datele introduse în formular. <a href="/confidentialitate/">Detalii în politica de confidențialitate</a>.</p>
+      <h2 id="analytics-consent-title">Statistici de vizitare</h2>
+      <p>Google Analytics este opțional. <a href="/confidentialitate/">Detalii despre confidențialitate</a>.</p>
     </div>
     <div class="analytics-consent-actions">
       <button class="button button-secondary" type="button" data-analytics-reject>Doar necesare</button>
@@ -139,7 +138,7 @@ const initializeAnalyticsConsent = () => {
     document.documentElement.dataset.analyticsConsent = "pending";
     banner.hidden = false;
     // Do not steal focus (or scroll the document) on the initial visit.
-    if (focus) banner.querySelector("[data-analytics-accept]")?.focus({ preventScroll: true });
+    if (focus) banner.querySelector("[data-analytics-accept]")?.focus();
   };
   const hideBanner = () => {
     banner.hidden = true;
