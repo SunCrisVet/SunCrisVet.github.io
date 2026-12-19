@@ -475,11 +475,13 @@ if (callbackForm && callbackStatus) {
   let pendingSubmission = false;
   let submitting = false;
   const protectionMessage = (message) => {
+    if (callbackStatus.dataset.state === "success" && !pendingSubmission) return;
     pendingSubmission = false;
     callbackStatus.dataset.state = "error";
     callbackStatus.textContent = message;
   };
   window.appointmentVerified = () => {
+    if (callbackStatus.dataset.state === "success" && !pendingSubmission) return;
     callbackStatus.dataset.state = "";
     callbackStatus.textContent = "Verificare reușită. Poți trimite cererea.";
     if (pendingSubmission && !submitting) {

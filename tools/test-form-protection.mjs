@@ -46,6 +46,7 @@ assert.equal(posts,2);
 assert.equal(status.dataset.state,'success');
 fakeWindow.appointmentVerified();
 assert.equal(posts,2,'A repeated callback never sends a duplicate');
+assert.equal(status.dataset.state,'success','Widget refresh preserves the send confirmation');
 // Expiry or errors cancel the pending intent and preserve entered fields.
 await handlers.submit({preventDefault(){}});
 fakeWindow.appointmentExpired();
