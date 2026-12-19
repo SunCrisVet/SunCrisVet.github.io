@@ -472,6 +472,24 @@ if (callbackForm && callbackStatus) {
   // form instead of competing with the first screen. The API still requires a
   // valid, server-verified token for every request.
   let protectionRequested = false;
+  let pendingSubmission = false;
+  let submitting = false;
+  const protectionMessage = (message) => {
+    pendingSubmission = false;
+    callbackStatus.dataset.state = "error";
+    callbackStatus.textContent = message;
+  };
+  window.appointmentVerified = () => {
+    callbackStatus.dataset.state = "";
+    callbackStatus.textContent = "Verificare reușită. Poți trimite cererea.";
+    if (pendingSubmission && !submitting) {
+      pendingSubmission = false;
+      callbackForm.requestSubmit();
+    }
+  };
+  window.appointmentExpired = () => protectionMessage("Verificarea de securitate a expirat. Bifează din nou verificarea, apoi trimite cererea. Datele completate au fost păstrate.");
+  window.appointmentProtectionError = () => protectionMessage("Verificarea de securitate nu s-a putut finaliza. Reîncearcă verificarea de mai jos. Dacă nu se încarcă, reîncarcă pagina sau sună la 0723 603 355.");
+  window.appointmentProtectionTimeout = () => protectionMessage("Verificarea de securitate nu a fost finalizată la timp. Reîncearcă verificarea de mai jos, apoi trimite cererea.");
   const loadFormProtection = () => {
     if (protectionRequested) return;
     protectionRequested = true;
@@ -479,6 +497,11 @@ if (callbackForm && callbackStatus) {
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
     script.async = true;
     script.defer = true;
+    script.onerror = () => {
+      protectionRequested = false;
+      script.remove();
+      protectionMessage("Verificarea de securitate nu s-a încărcat. Verifică legătura la internet și apasă din nou pe Solicită un apel.");
+    };
     document.head.appendChild(script);
   };
   if ("IntersectionObserver" in window) {
@@ -515,6 +538,7 @@ if (callbackForm && callbackStatus) {
 
   callbackForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submitting) return;
 
     if (!callbackForm.reportValidity()) {
       return;
@@ -522,11 +546,14 @@ if (callbackForm && callbackStatus) {
 
     loadFormProtection();
     if (!new FormData(callbackForm).get("cf-turnstile-response")) {
-      callbackStatus.dataset.state = "error";
-      callbackStatus.textContent = "Așteaptă finalizarea verificării de securitate, apoi apasă din nou pe Solicită un apel.";
+      pendingSubmission = true;
+      callbackStatus.dataset.state = "";
+      callbackStatus.textContent = "Finalizează verificarea de securitate de mai jos. Cererea se va trimite automat după verificarea reușită.";
       return;
     }
 
+    pendingSubmission = false;
+    submitting = true;
     const submitButton = callbackForm.querySelector('button[type="submit"]');
     const originalLabel = submitButton.textContent;
     submitButton.disabled = true;
@@ -547,9 +574,6 @@ if (callbackForm && callbackStatus) {
       }
 
       callbackForm.reset();
-      if (window.turnstile) {
-        window.turnstile.reset();
-      }
       trackConversion("appointment_request_success", { form_name: "callback_request" });
       callbackStatus.dataset.state = "success";
       callbackStatus.textContent = "Cererea a fost trimisă. Te vom contacta în timpul programului.";
@@ -557,6 +581,8 @@ if (callbackForm && callbackStatus) {
       callbackStatus.dataset.state = "error";
       callbackStatus.textContent = `${error.message} Te rugăm să suni la 0723 603 355.`;
     } finally {
+      submitting = false;
+      if (window.turnstile) window.turnstile.reset();
       submitButton.disabled = false;
       submitButton.textContent = originalLabel;
     }
