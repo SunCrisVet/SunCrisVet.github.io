@@ -18,7 +18,7 @@ if (closureNotice) {
     const callbackCopy = document.querySelector(".callback-copy > p:not(.eyebrow)");
     if (callbackCopy) callbackCopy.textContent = "Trimite o cerere scurtă și te contactăm telefonic în timpul programului. Nu solicităm aici diagnostice, fotografii sau alte informații medicale.";
     const urgentNote = document.querySelector(".callback-notice");
-    if (urgentNote) urgentNote.innerHTML = '<strong>Pentru situații urgente</strong><span>Sună direct la <a href="tel:+40723603355">0723 603 355</a>. Formularul nu este monitorizat permanent.</span>';
+    if (urgentNote) urgentNote.innerHTML = '<strong>Pentru situații urgente</strong><span>În timpul programului, sună la <a href="tel:+40723603355">0723 603 355</a>. Formularul nu este monitorizat permanent. Pentru urgențe veterinare în afara programului de lucru, vă rugăm să vă adresați unei unități veterinare cu program permanent.</span>';
     const scheduleLabel = document.querySelector(".header-meta .meta-label");
     if (scheduleLabel) {
       scheduleLabel.textContent = "Program";

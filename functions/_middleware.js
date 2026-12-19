@@ -16,7 +16,7 @@ export function expireClosure(html, now = Date.now()) {
     )
     .replace(
       /<strong>Pentru situații urgente în perioada închiderii<\/strong>\s*<span>Consultațiile și tratamentele nu sunt disponibile în perioada 23 noiembrie–2 decembrie\. Pentru urgențe, contactează un centru veterinar deschis\.<\/span>/,
-      '<strong>Pentru situații urgente</strong>\n          <span>Sună direct la <a href="tel:+40723603355">0723 603 355</a>. Formularul nu este monitorizat permanent.</span>'
+      '<strong>Pentru situații urgente</strong>\n          <span>În timpul programului, sună la <a href="tel:+40723603355">0723 603 355</a>. Formularul nu este monitorizat permanent. Pentru urgențe veterinare în afara programului de lucru, vă rugăm să vă adresați unei unități veterinare cu program permanent.</span>'
     );
 
   if (restoreUrgentStrip) {
