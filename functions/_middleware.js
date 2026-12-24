@@ -28,6 +28,31 @@ export function expireClosure(html, now = Date.now()) {
   return html;
 }
 
+export const HOLIDAY_START = Date.parse("2026-12-24T00:00:00+02:00");
+export const HOLIDAY_END = Date.parse("2026-12-27T00:00:00+02:00");
+
+export function applyHolidayHours(html, now = Date.now()) {
+  if (now < HOLIDAY_START || now >= HOLIDAY_END) return html;
+  const message = '<strong>Program de sărbători</strong><p>24 decembrie 2026: <strong>09:00–12:00</strong> · 25 și 26 decembrie 2026: <strong>închis</strong>.</p>';
+  html = html.replace(/(<aside class="hours-notice"[\s\S]*?<\/aside>)/,
+    '$1\n<aside class="hours-notice" id="program-sarbatori" aria-label="Program de sărbători"><div>' + message + '</div></aside>');
+  html = html.replace(/(<div class="hours-contact">)/, '$1' + message);
+  html = html.replace(/(<span class="meta-label">)Program(<\/span>)/, '$1Program obișnuit$2');
+  return html.replace(/(<script type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/g, (_, start, json, end) => {
+    const data = JSON.parse(json);
+    const visit = value => {
+      if (!value || typeof value !== 'object') return;
+      if (value['@type'] === 'VeterinaryCare') value.specialOpeningHoursSpecification = [
+        {'@type':'OpeningHoursSpecification', validFrom:'2026-12-24', validThrough:'2026-12-24', opens:'09:00', closes:'12:00'},
+        {'@type':'OpeningHoursSpecification', validFrom:'2026-12-25', validThrough:'2026-12-26', opens:'00:00', closes:'00:00'}
+      ];
+      Object.values(value).forEach(item => { if (typeof item === 'object') visit(item); });
+    };
+    visit(data);
+    return start + JSON.stringify(data) + end;
+  });
+}
+
 export async function onRequest(context) {
   const response = await context.next();
   const headers = new Headers(response.headers);
@@ -40,10 +65,10 @@ export async function onRequest(context) {
   let body = response.body;
   if (context.request.method === "GET" && headers.get("Content-Type")?.includes("text/html")) {
     const originalHtml = await response.text();
-    body = expireClosure(originalHtml);
+    body = applyHolidayHours(expireClosure(originalHtml));
     headers.delete("Content-Length");
     headers.delete("Content-Encoding");
-    if (originalHtml.includes("<!-- temporary-closure:start -->")) {
+    if (originalHtml.includes("<!-- temporary-closure:start -->") || originalHtml.includes('class="hours-notice"')) {
       // Do not let a browser reuse a pre-reopening page after the deadline.
       headers.set("Cache-Control", "no-cache, must-revalidate");
       headers.delete("ETag");
