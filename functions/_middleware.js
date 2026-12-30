@@ -28,12 +28,12 @@ export function expireClosure(html, now = Date.now()) {
   return html;
 }
 
-export const HOLIDAY_START = Date.parse("2026-12-24T00:00:00+02:00");
-export const HOLIDAY_END = Date.parse("2026-12-27T00:00:00+02:00");
+export const HOLIDAY_START = Date.parse("2026-12-30T00:00:00+02:00");
+export const HOLIDAY_END = Date.parse("2027-01-03T00:00:00+02:00");
 
 export function applyHolidayHours(html, now = Date.now()) {
   if (now < HOLIDAY_START || now >= HOLIDAY_END) return html;
-  const message = '<strong>Program de sărbători</strong><p>24 decembrie 2026: <strong>09:00–12:00</strong> · 25 și 26 decembrie 2026: <strong>închis</strong>.</p>';
+  const message = '<strong>Program de Anul Nou</strong><p>30 decembrie 2026: <strong>09:00–14:00</strong> · 31 decembrie 2026, 1 și 2 ianuarie 2027: <strong>închis</strong>.</p>';
   html = html.replace(/(<aside class="hours-notice"[\s\S]*?<\/aside>)/,
     '$1\n<aside class="hours-notice" id="program-sarbatori" aria-label="Program de sărbători"><div>' + message + '</div></aside>');
   html = html.replace(/(<div class="hours-contact">)/, '$1' + message);
@@ -43,8 +43,8 @@ export function applyHolidayHours(html, now = Date.now()) {
     const visit = value => {
       if (!value || typeof value !== 'object') return;
       if (value['@type'] === 'VeterinaryCare') value.specialOpeningHoursSpecification = [
-        {'@type':'OpeningHoursSpecification', validFrom:'2026-12-24', validThrough:'2026-12-24', opens:'09:00', closes:'12:00'},
-        {'@type':'OpeningHoursSpecification', validFrom:'2026-12-25', validThrough:'2026-12-26', opens:'00:00', closes:'00:00'}
+        {'@type':'OpeningHoursSpecification', validFrom:'2026-12-30', validThrough:'2026-12-30', opens:'09:00', closes:'14:00'},
+        {'@type':'OpeningHoursSpecification', validFrom:'2026-12-31', validThrough:'2027-01-02', opens:'00:00', closes:'00:00'}
       ];
       Object.values(value).forEach(item => { if (typeof item === 'object') visit(item); });
     };
